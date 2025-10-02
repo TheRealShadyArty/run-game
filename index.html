@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animal Runner - Choose Your Champion!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .character-selection {
+            text-align: center;
+            padding: 30px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .character-selection h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .character-selection p {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .characters {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .character-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .character-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border-color: #667eea;
+        }
+
+        .character-card.selected {
+            border-color: #764ba2;
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+        }
+
+        .character-emoji {
+            font-size: 60px;
+            margin-bottom: 10px;
+        }
+
+        .character-name {
+            font-weight: bold;
+            color: #333;
+            font-size: 1.2em;
+        }
+
+        .start-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .start-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+        }
+
+        .start-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .game-screen {
+            display: none;
+            text-align: center;
+        }
+
+        canvas {
+            border: 3px solid #333;
+            border-radius: 10px;
+            background: linear-gradient(to bottom, #87CEEB 0%, #87CEEB 70%, #98D98E 70%, #98D98E 100%);
+            display: block;
+            margin: 0 auto;
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+        }
+
+        .score {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .controls {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .game-over {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            z-index: 10;
+        }
+
+        .game-over h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 2em;
+        }
+
+        .final-score {
+            font-size: 1.5em;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .restart-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .restart-button:hover {
+            transform: scale(1.05);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .game-container {
+                padding: 10px;
+            }
+            
+            .character-selection h1 {
+                font-size: 2em;
+            }
+            
+            .characters {
+                gap: 15px;
+            }
+            
+            .character-card {
+                padding: 15px;
+            }
+            
+            .character-emoji {
+                font-size: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- Character Selection Screen -->
+        <div class="character-selection" id="characterSelection">
+            <h1>🎮 Animal Runner 🎮</h1>
+            <p>Choose your character and start running!</p>
+            <div class="characters">
+                <div class="character-card" data-character="dino">
+                    <div class="character-emoji">🦕</div>
+                    <div class="character-name">Dino</div>
+                </div>
+                <div class="character-card" data-character="penguin">
+                    <div class="character-emoji">🐧</div>
+                    <div class="character-name">Penguin</div>
+                </div>
+                <div class="character-card" data-character="cat">
+                    <div class="character-emoji">🐱</div>
+                    <div class="character-name">Cat</div>
+                </div>
+            </div>
+            <button class="start-button" id="startButton" disabled>Select a character to start</button>
+        </div>
+
+        <!-- Game Screen -->
+        <div class="game-screen" id="gameScreen">
+            <div class="game-info">
+                <div class="score">Score: <span id="scoreDisplay">0</span></div>
+                <div class="controls">Press SPACE or Click to Jump | Press DOWN ARROW or Swipe Down to Duck</div>
+            </div>
+            <canvas id="gameCanvas" width="800" height="400"></canvas>
+            <div class="game-over" id="gameOver">
+                <h2>Game Over!</h2>
+                <div class="final-score">Final Score: <span id="finalScore">0</span></div>
+                <button class="restart-button" id="restartButton">Play Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Character Selection
+        let selectedCharacter = null;
+        const characterCards = document.querySelectorAll('.character-card');
+        const startButton = document.getElementById('startButton');
+        const characterSelection = document.getElementById('characterSelection');
+        const gameScreen = document.getElementById('gameScreen');
+        const gameOverScreen = document.getElementById('gameOver');
+        const restartButton = document.getElementById('restartButton');
+
+        characterCards.forEach(card => {
+            card.addEventListener('click', () => {
+                characterCards.forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+                selectedCharacter = card.dataset.character;
+                startButton.disabled = false;
+                startButton.textContent = `Start as ${card.querySelector('.character-name').textContent}!`;
+            });
+        });
+
+        startButton.addEventListener('click', startGame);
+        restartButton.addEventListener('click', restartGame);
+
+        // Game Variables
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        let gameRunning = false;
+        let score = 0;
+        let gameSpeed = 3;
+        let gravity = 0.6;
+        let jumpPower = -18;
+
+        // Player object
+        const player = {
+            x: 100,
+            y: 250,
+            width: 50,
+            height: 50,
+            velocityY: 0,
+            jumping: false,
+            ducking: false,
+            character: 'dino'
+        };
+
+        // Obstacles arrays
+        let groundObstacles = [];
+        let aerialObstacles = [];
+        let clouds = [];
+
+        // Spawn control variables
+        let lastGroundObstacleX = -1000;
+        let lastAerialObstacleX = -1000;
+        let nextSpawnDistance = 0;
+        let spawnPattern = 0;
+
+        // Character emojis
+        const characterEmojis = {
+            dino: '🦕',
+            penguin: '🐧',
+            cat: '🐱'
+        };
+
+        // Obstacle types - using only shapes, no emojis
+        const groundObstacleTypes = [
+            { 
+                shape: 'cactus',
+                color: '#2d5016',
+                name: 'Cactus'
+            },
+            { 
+                shape: 'rock',
+                color: '#8b7d6b',
+                name: 'Rock'
+            },
+            { 
+                shape: 'tree',
+                color: '#228b22',
+                name: 'Tree'
+            }
+        ];
+        const aerialObstacleTypes = [
+            { 
+                shape: 'bird',
+                color: '#4a4a4a',
+                name: 'Bird'
+            },
+            { 
+                shape: 'bat',
+                color: '#2c2c2c',
+                name: 'Bat'
+            },
+            { 
+                shape: 'feather',
+                color: '#8b4513',
+                name: 'Feather'
+            }
+        ];
+
+        function startGame() {
+            characterSelection.style.display = 'none';
+            gameScreen.style.display = 'block';
+            player.character = selectedCharacter;
+            resetGame();
+            gameRunning = true;
+            gameLoop();
+        }
+
+        function resetGame() {
+            player.y = 250;
+            player.velocityY = 0;
+            player.jumping = false;
+            player.ducking = false;
+            score = 0;
+            gameSpeed = 3;
+            groundObstacles = [];
+            aerialObstacles = [];
+            clouds = [];
+            lastGroundObstacleX = -1000;
+            lastAerialObstacleX = -1000;
+            nextSpawnDistance = 0;
+            spawnPattern = 0;
+            gameOverScreen.style.display = 'none';
+            document.getElementById('scoreDisplay').textContent = '0';
+            
+            // Initialize clouds
+            for (let i = 0; i < 3; i++) {
+                clouds.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * 100,
+                    width: 60,
+                    speed: Math.random() * 2 + 1
+                });
+            }
+        }
+
+        function restartGame() {
+            resetGame();
+            gameRunning = true;
+            gameLoop();
+        }
+
+        function jump() {
+            if (!player.jumping && !player.ducking) {
+                player.velocityY = jumpPower;
+                player.jumping = true;
+            }
+        }
+
+        function duck() {
+            if (!player.jumping) {
+                player.ducking = true;
+                player.height = 30;
+            }
+        }
+
+        function standUp() {
+            player.ducking = false;
+            player.height = 50;
+        }
+
+        function updatePlayer() {
+            // Apply gravity
+            player.velocityY += gravity;
+            player.y += player.velocityY;
+
+            // Ground collision
+            if (player.y > 250) {
+                player.y = 250;
+                player.velocityY = 0;
+                player.jumping = false;
+            }
+        }
+
+        function updateObstacles() {
+            // Update ground obstacles
+            groundObstacles = groundObstacles.filter(obstacle => {
+                obstacle.x -= gameSpeed;
+                return obstacle.x > -50;
+            });
+
+            // Update aerial obstacles
+            aerialObstacles = aerialObstacles.filter(obstacle => {
+                obstacle.x -= gameSpeed;
+                obstacle.y += Math.sin(Date.now() * 0.003) * 0.5; // Floating effect
+                return obstacle.x > -50;
+            });
+
+            // Smart spawning system with much larger distances
+            const rightmostObstacle = Math.max(
+                ...groundObstacles.map(o => o.x),
+                ...aerialObstacles.map(o => o.x),
+                -200
+            );
+
+            if (rightmostObstacle < canvas.width - nextSpawnDistance) {
+                spawnObstacle();
+                // Calculate next spawn distance - SIGNIFICANTLY INCREASED
+                if (spawnPattern === 0) {
+                    // Single obstacle - much larger distance
+                    nextSpawnDistance = 400 + Math.random() * 300; // Increased from 250-500 to 400-700
+                } else if (spawnPattern === 1) {
+                    // Double ground obstacles - larger gap
+                    nextSpawnDistance = 350 + Math.random() * 250; // Increased from 200-400 to 350-600
+                } else if (spawnPattern === 2) {
+                    // Mixed obstacles - much larger distance
+                    nextSpawnDistance = 500 + Math.random() * 300; // Increased from 300-550 to 500-800
+                }
+                spawnPattern = (spawnPattern + 1) % 3;
+            }
+        }
+
+        function spawnObstacle() {
+            const spawnX = canvas.width + 50;
+
+            if (spawnPattern === 0) {
+                // Single obstacle - randomly ground or aerial
+                if (Math.random() < 0.6) {
+                    // Spawn ground obstacle
+                    const obstacleType = groundObstacleTypes[Math.floor(Math.random() * groundObstacleTypes.length)];
+                    groundObstacles.push({
+                        x: spawnX,
+                        y: 280,
+                        width: 40,
+                        height: 40,
+                        type: obstacleType
+                    });
+                    lastGroundObstacleX = spawnX;
+                } else {
+                    // Spawn aerial obstacle
+                    const obstacleType = aerialObstacleTypes[Math.floor(Math.random() * aerialObstacleTypes.length)];
+                    aerialObstacles.push({
+                        x: spawnX,
+                        y: 80 + Math.random() * 60,
+                        width: 40,
+                        height: 40,
+                        type: obstacleType
+                    });
+                    lastAerialObstacleX = spawnX;
+                }
+            } else if (spawnPattern === 1) {
+                // Double ground obstacles with much larger gap
+                const gap = 180 + Math.random() * 120; // Increased from 120-200 to 180-300
+                const obstacleType1 = groundObstacleTypes[Math.floor(Math.random() * groundObstacleTypes.length)];
+                const obstacleType2 = groundObstacleTypes[Math.floor(Math.random() * groundObstacleTypes.length)];
+                
+                groundObstacles.push({
+                    x: spawnX,
+                    y: 280,
+                    width: 40,
+                    height: 40,
+                    type: obstacleType1
+                });
+                groundObstacles.push({
+                    x: spawnX + gap,
+                    y: 280,
+                    width: 40,
+                    height: 40,
+                    type: obstacleType2
+                });
+                lastGroundObstacleX = spawnX + gap;
+            } else if (spawnPattern === 2) {
+                // Mixed pattern - ground and aerial with larger separation
+                const groundType = groundObstacleTypes[Math.floor(Math.random() * groundObstacleTypes.length)];
+                const aerialType = aerialObstacleTypes[Math.floor(Math.random() * aerialObstacleTypes.length)];
+                
+                groundObstacles.push({
+                    x: spawnX,
+                    y: 280,
+                    width: 40,
+                    height: 40,
+                    type: groundType
+                });
+                aerialObstacles.push({
+                    x: spawnX + 250 + Math.random() * 150, // Increased from 150-250 to 250-400
+                    y: 80 + Math.random() * 60,
+                    width: 40,
+                    height: 40,
+                    type: aerialType
+                });
+                lastGroundObstacleX = spawnX;
+                lastAerialObstacleX = spawnX + 250 + Math.random() * 150;
+            }
+        }
+
+        function updateClouds() {
+            clouds.forEach(cloud => {
+                cloud.x -= cloud.speed;
+                if (cloud.x < -60) {
+                    cloud.x = canvas.width + Math.random() * 100;
+                    cloud.y = Math.random() * 100;
+                }
+            });
+        }
+
+        // Precise collision detection functions for each obstacle type
+        function checkCactusCollision(player, obstacle) {
+            const x = obstacle.x;
+            const y = obstacle.y;
+            const size = 40;
+            
+            // Check collision with main cactus body (thinner than visual)
+            const mainBody = {
+                x: x + 17,
+                y: y,
+                width: 6,
+                height: size
+            };
+            
+            // Check collision with left arm
+            const leftArm = {
+                x: x + 5,
+                y: y + 10,
+                width: 8,
+                height: 15
+            };
+            
+            // Check collision with right arm
+            const rightArm = {
+                x: x + 27,
+                y: y + 15,
+                width: 8,
+                height: 15
+            };
+            
+            return checkRectCollision(player, mainBody) || 
+                   checkRectCollision(player, leftArm) || 
+                   checkRectCollision(player, rightArm);
+        }
+
+        function checkRockCollision(player, obstacle) {
+            const x = obstacle.x;
+            const y = obstacle.y;
+            const size = 40;
+            
+            // Use circular collision for rock
+            const centerX = x + size/2;
+            const centerY = y + size/2;
+            const radius = size/2 - 4; // Slightly smaller than visual
+            
+            // Find closest point on player to circle center
+            const closestX = Math.max(player.x, Math.min(centerX, player.x + player.width));
+            const closestY = Math.max(player.y, Math.min(centerY, player.y + player.height));
+            
+            // Calculate distance between closest point and circle center
+            const distanceX = centerX - closestX;
+            const distanceY = centerY - closestY;
+            const distanceSquared = (distanceX * distanceX) + (distanceY * distanceY);
+            
+            return distanceSquared < (radius * radius);
+        }
+
+        function checkTreeCollision(player, obstacle) {
+            const x = obstacle.x;
+            const y = obstacle.y;
+            const size = 40;
+            
+            // Check collision with trunk (thinner)
+            const trunk = {
+                x: x + 18,
+                y: y + 25,
+                width: 4,
+                height: 15
+            };
+            
+            // Check collision with triangular leaves (smaller than visual)
+            // Approximate triangle with a smaller rectangle
+            const leaves = {
+                x: x + 5,
+                y: y + 5,
+                width: 30,
+                height: 25
+            };
+            
+            return checkRectCollision(player, trunk) || checkRectCollision(player, leaves);
+        }
+
+        function checkBirdCollision(player, obstacle) {
+            const x = obstacle.x;
+            const y = obstacle.y;
+            const size = 40;
+            
+            // Approximate bird shape with a smaller diamond
+            const centerX = x + size/2;
+            const centerY = y + size/2;
+            const width = 20; // Smaller than visual
+            const height = 25; // Smaller than visual
+            
+            // Check if player intersects with diamond shape
+            // Transform player position to diamond coordinate system
+            const relX = Math.abs(player.x + player.width/2 - centerX);
+            const relY = Math.abs(player.y + player.height/2 - centerY);
+            
+            // Diamond equation: |x|/width + |y|/height <= 1
+            return (relX/width + relY/height) <= 1;
+        }
+
+        function checkBatCollision(player, obstacle) {
+            const x = obstacle.x;
+            const y = obstacle.y;
+            const size = 40;
+            
+            // Check collision with body (smaller circle)
+            const bodyCenterX = x + size/2;
+            const bodyCenterY = y + size/2;
+            const bodyRadius = 6; // Smaller than visual
+            
+            // Find closest point on player to body center
+            const closestX = Math.max(player.x, Math.min(bodyCenterX, player.x + player.width));
+            const closestY = Math.max(player.y, Math.min(bodyCenterY, player.y + player.height));
+            
+            // Calculate distance between closest point and body center
+            const distanceX = bodyCenterX - closestX;
+            const distanceY = bodyCenterY - closestY;
+            const distanceSquared = (distanceX * distanceX) + (distanceY * distanceY);
+            
+            if (distanceSquared < (bodyRadius * bodyRadius)) {
+                return true;
+            }
+            
+            // Check collision with wings (simplified as smaller triangles)
+            const leftWing = {
+                x: x + 5,
+                y: y + size/2 - 8,
+                width: 15,
+                height: 16
+            };
+            
+            const rightWing = {
+                x: x + size - 20,
+                y: y + size/2 - 8,
+                width: 15,
+                height: 16
+            };
+            
+            return checkRectCollision(player, leftWing) || checkRectCollision(player, rightWing);
+        }
+
+        function checkFeatherCollision(player, obstacle) {
+            const x = obstacle.x;
+            const y = obstacle.y;
+            const size = 40;
+            
+            // Approximate feather with a smaller ellipse
+            const centerX = x + size/2;
+            const centerY = y + size/2;
+            const radiusX = 15; // Smaller than visual
+            const radiusY = 8; // Smaller than visual
+            
+            // Find closest point on player to ellipse center
+            const closestX = Math.max(player.x, Math.min(centerX, player.x + player.width));
+            const closestY = Math.max(player.y, Math.min(centerY, player.y + player.height));
+            
+            // Calculate distance between closest point and ellipse center
+            const distanceX = (centerX - closestX) / radiusX;
+            const distanceY = (centerY - closestY) / radiusY;
+            const distanceSquared = (distanceX * distanceX) + (distanceY * distanceY);
+            
+            return distanceSquared < 1;
+        }
+
+        function checkRectCollision(rect1, rect2) {
+            return rect1.x < rect2.x + rect2.width &&
+                   rect1.x + rect1.width > rect2.x &&
+                   rect1.y < rect2.y + rect2.height &&
+                   rect1.y + rect1.height > rect2.y;
+        }
+
+        function checkCollisions() {
+            // Check ground obstacles with precise collision detection
+            groundObstacles.forEach(obstacle => {
+                let collision = false;
+                
+                switch(obstacle.type.shape) {
+                    case 'cactus':
+                        collision = checkCactusCollision(player, obstacle);
+                        break;
+                    case 'rock':
+                        collision = checkRockCollision(player, obstacle);
+                        break;
+                    case 'tree':
+                        collision = checkTreeCollision(player, obstacle);
+                        break;
+                }
+                
+                if (collision) {
+                    endGame();
+                }
+            });
+
+            // Check aerial obstacles with precise collision detection
+            aerialObstacles.forEach(obstacle => {
+                let collision = false;
+                
+                switch(obstacle.type.shape) {
+                    case 'bird':
+                        collision = checkBirdCollision(player, obstacle);
+                        break;
+                    case 'bat':
+                        collision = checkBatCollision(player, obstacle);
+                        break;
+                    case 'feather':
+                        collision = checkFeatherCollision(player, obstacle);
+                        break;
+                }
+                
+                if (collision) {
+                    endGame();
+                }
+            });
+        }
+
+        function endGame() {
+            gameRunning = false;
+            document.getElementById('finalScore').textContent = score;
+            gameOverScreen.style.display = 'block';
+        }
+
+        function drawObstacle(obstacle) {
+            const x = obstacle.x;
+            const y = obstacle.y;
+            const size = 40;
+            
+            ctx.fillStyle = obstacle.type.color;
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 2;
+            
+            switch(obstacle.type.shape) {
+                case 'cactus':
+                    // Draw detailed cactus
+                    ctx.fillRect(x + 15, y, 10, size);
+                    ctx.fillRect(x + 5, y + 10, 8, 15);
+                    ctx.fillRect(x + 27, y + 15, 8, 15);
+                    // Add spikes
+                    ctx.fillStyle = '#1a3009';
+                    for(let i = 0; i < 5; i++) {
+                        ctx.fillRect(x + 13 + i * 3, y + i * 8, 2, 2);
+                        ctx.fillRect(x + 25 + i * 2, y + 10 + i * 7, 2, 2);
+                    }
+                    ctx.fillStyle = obstacle.type.color;
+                    ctx.strokeRect(x + 15, y, 10, size);
+                    ctx.strokeRect(x + 5, y + 10, 8, 15);
+                    ctx.strokeRect(x + 27, y + 15, 8, 15);
+                    break;
+                    
+                case 'rock':
+                    // Draw detailed rock
+                    ctx.beginPath();
+                    ctx.arc(x + size/2, y + size/2, size/2 - 2, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Add texture
+                    ctx.fillStyle = '#6b5d4f';
+                    ctx.beginPath();
+                    ctx.arc(x + size/2 - 5, y + size/2 - 5, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(x + size/2 + 8, y + size/2 + 3, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = obstacle.type.color;
+                    ctx.stroke();
+                    break;
+                    
+                case 'tree':
+                    // Draw detailed tree
+                    // Trunk
+                    ctx.fillStyle = '#8b4513';
+                    ctx.fillRect(x + 17, y + 25, 6, 15);
+                    // Leaves
+                    ctx.fillStyle = obstacle.type.color;
+                    ctx.beginPath();
+                    ctx.moveTo(x + size/2, y);
+                    ctx.lineTo(x, y + size);
+                    ctx.lineTo(x + size, y + size);
+                    ctx.closePath();
+                    ctx.fill();
+                    // Add apple
+                    ctx.fillStyle = '#ff0000';
+                    ctx.beginPath();
+                    ctx.arc(x + size/2 + 5, y + 15, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = obstacle.type.color;
+                    ctx.stroke();
+                    break;
+                    
+                case 'bird':
+                    // Draw detailed bird
+                    ctx.beginPath();
+                    ctx.moveTo(x, y + size/2);
+                    ctx.lineTo(x + size/2, y);
+                    ctx.lineTo(x + size, y + size/2);
+                    ctx.lineTo(x + size/2, y + size - 5);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+                    // Eye
+                    ctx.fillStyle = '#fff';
+                    ctx.beginPath();
+                    ctx.arc(x + size/2 + 5, y + 10, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                    break;
+                    
+                case 'bat':
+                    // Draw detailed bat
+                    ctx.fillStyle = obstacle.type.color;
+                    // Body
+                    ctx.beginPath();
+                    ctx.ellipse(x + size/2, y + size/2, 8, 12, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Wings
+                    ctx.beginPath();
+                    ctx.moveTo(x + 5, y + size/2);
+                    ctx.quadraticCurveTo(x, y + size/2 - 5, x + 5, y + size/2 - 8);
+                    ctx.quadraticCurveTo(x + size/2, y + size/2 - 3, x + size/2, y + size/2);
+                    ctx.quadraticCurveTo(x + size/2, y + size/2 - 3, x + size - 5, y + size/2 - 8);
+                    ctx.quadraticCurveTo(x + size, y + size/2 - 5, x + size - 5, y + size/2);
+                    ctx.fill();
+                    ctx.stroke();
+                    // Eyes
+                    ctx.fillStyle = '#ff0000';
+                    ctx.beginPath();
+                    ctx.arc(x + size/2 - 3, y + size/2 - 3, 1, 0, Math.PI * 2);
+                    ctx.arc(x + size/2 + 3, y + size/2 - 3, 1, 0, Math.PI * 2);
+                    ctx.fill();
+                    break;
+                    
+                case 'feather':
+                    // Draw detailed feather
+                    ctx.beginPath();
+                    ctx.moveTo(x, y + size/2);
+                    ctx.quadraticCurveTo(x + size/3, y, x + size/2, y + 5);
+                    ctx.quadraticCurveTo(x + 2*size/3, y, x + size, y + size/2);
+                    ctx.quadraticCurveTo(x + 2*size/3, y + size, x + size/2, y + size - 5);
+                    ctx.quadraticCurveTo(x + size/3, y + size, x, y + size/2);
+                    ctx.fill();
+                    ctx.stroke();
+                    // Center line
+                    ctx.beginPath();
+                    ctx.moveTo(x, y + size/2);
+                    ctx.lineTo(x + size, y + size/2);
+                    ctx.stroke();
+                    break;
+            }
+        }
+
+        function draw() {
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw sky gradient
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, '#87CEEB');
+            gradient.addColorStop(0.7, '#87CEEB');
+            gradient.addColorStop(0.7, '#98D98E');
+            gradient.addColorStop(1, '#98D98E');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw clouds
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+            clouds.forEach(cloud => {
+                ctx.beginPath();
+                ctx.arc(cloud.x, cloud.y, 20, 0, Math.PI * 2);
+                ctx.arc(cloud.x + 25, cloud.y, 25, 0, Math.PI * 2);
+                ctx.arc(cloud.x + 50, cloud.y, 20, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Draw ground
+            ctx.fillStyle = '#8B7355';
+            ctx.fillRect(0, 320, canvas.width, 80);
+            
+            // Draw grass
+            ctx.fillStyle = '#228B22';
+            ctx.fillRect(0, 320, canvas.width, 10);
+
+            // Draw player with proper emoji support
+            ctx.font = `${player.height}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", Arial`;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'bottom';
+            ctx.fillText(characterEmojis[player.character], player.x, player.y + player.height);
+
+            // Draw ground obstacles - only shapes, no emojis
+            groundObstacles.forEach(obstacle => {
+                drawObstacle(obstacle);
+            });
+
+            // Draw aerial obstacles - only shapes, no emojis
+            aerialObstacles.forEach(obstacle => {
+                drawObstacle(obstacle);
+            });
+
+            // Draw score
+            ctx.fillStyle = '#333';
+            ctx.font = 'bold 24px Arial';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            ctx.fillText(`Score: ${score}`, 20, 20);
+        }
+
+        function gameLoop() {
+            if (!gameRunning) return;
+
+            updatePlayer();
+            updateObstacles();
+            updateClouds();
+            checkCollisions();
+            draw();
+
+            // Update score
+            score++;
+            document.getElementById('scoreDisplay').textContent = score;
+
+            // Increase difficulty (slower progression)
+            if (score % 800 === 0) {
+                gameSpeed += 0.3;
+            }
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Controls
+        document.addEventListener('keydown', (e) => {
+            if (!gameRunning) return;
+            
+            if (e.code === 'Space' || e.code === 'ArrowUp') {
+                e.preventDefault();
+                jump();
+            } else if (e.code === 'ArrowDown') {
+                e.preventDefault();
+                duck();
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            if (!gameRunning) return;
+            
+            if (e.code === 'ArrowDown') {
+                standUp();
+            }
+        });
+
+        // Mobile/Touch controls
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            jump();
+        });
+
+        canvas.addEventListener('mousedown', (e) => {
+            if (e.clientY > canvas.height / 2) {
+                duck();
+            } else {
+                jump();
+            }
+        });
+
+        canvas.addEventListener('mouseup', () => {
+            standUp();
+        });
+
+        // Prevent scrolling on mobile
+        document.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+        }, { passive: false });
+    </script>
+</body>
+</html>
